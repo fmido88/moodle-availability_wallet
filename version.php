@@ -25,11 +25,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component    = 'availability_wallet';
-$plugin->release      = '6.0.1';
-$plugin->version      = 2026040400;
-$plugin->requires     = 2024100700;
+$plugin->release      = '6.0.2';
+$plugin->version      = 2026122300;
+$plugin->requires     = 2025041400; // Moodle 5.0.
+$plugin->supported    = [500, 503];
 $plugin->maturity     = MATURITY_STABLE;
 $plugin->dependencies = [
-    'enrol_wallet' => 2026040400,
+    'enrol_wallet' => 2026122302,
 ];
-
