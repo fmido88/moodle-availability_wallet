@@ -28,9 +28,10 @@ use core_privacy\tests\provider_testcase;
  * @category   test
  * @copyright  2026 Mohammad Farouk <phun.for.physics@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \availability_wallet\privacy\provider
  */
-final class privacy_provider_test extends provider_testcase {
-
+#[\PHPUnit\Framework\Attributes\CoversClass(provider::class)]
+final class provider_test extends provider_testcase {
     /**
      * Two users paid in course 1, one of them also in course 2.
      *

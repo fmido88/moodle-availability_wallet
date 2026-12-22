@@ -35,14 +35,14 @@ use core_privacy\local\request\writer;
 /**
  * Privacy Subsystem for availability_wallet: what each user paid for, kept per course (course context).
  *
+ * @package    availability_wallet
  * @copyright  2023 Mo Farouk <phun.for.physics@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class provider implements
     \core_privacy\local\metadata\provider,
-    \core_privacy\local\request\plugin\provider,
-    \core_privacy\local\request\core_userlist_provider {
-
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
     /**
      * Returns meta data about this system.
      * @param collection $collection The initialized collection to add items to.
@@ -87,8 +87,11 @@ class provider implements
         if (!$context instanceof \context_course) {
             return;
         }
-        $userlist->add_from_sql('userid', 'SELECT userid FROM {availability_wallet} WHERE courseid = :courseid',
-            ['courseid' => $context->instanceid]);
+        $userlist->add_from_sql(
+            'userid',
+            'SELECT userid FROM {availability_wallet} WHERE courseid = :courseid',
+            ['courseid' => $context->instanceid]
+        );
     }
 
     /**
@@ -104,8 +107,11 @@ class provider implements
             if (!$context instanceof \context_course) {
                 continue;
             }
-            $records = $DB->get_records('availability_wallet',
-                ['userid' => $user->id, 'courseid' => $context->instanceid], 'id ASC');
+            $records = $DB->get_records(
+                'availability_wallet',
+                ['userid' => $user->id, 'courseid' => $context->instanceid],
+                'id ASC'
+            );
             $data = [];
             foreach ($records as $record) {
                 $data[] = (object)[
@@ -147,8 +153,10 @@ class provider implements
         global $DB;
         foreach ($contextlist->get_contexts() as $context) {
             if ($context instanceof \context_course) {
-                $DB->delete_records('availability_wallet',
-                    ['userid' => $contextlist->get_user()->id, 'courseid' => $context->instanceid]);
+                $DB->delete_records(
+                    'availability_wallet',
+                    ['userid' => $contextlist->get_user()->id, 'courseid' => $context->instanceid]
+                );
             }
         }
     }

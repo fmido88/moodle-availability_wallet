@@ -68,7 +68,7 @@ M.availability_wallet.form.fillErrors = function(errors, node) {
     var value = {};
     this.fillValue(value, node);
 
-    if (value.cost === undefined || value.cost === '' || value.cost <= 0) {
-        errors.push('availability_wallet:validnumber');
+    if (isNaN(value.cost) || value.cost <= 0) {
+        errors.push('availability_wallet:error_validnumber');
     }
 };

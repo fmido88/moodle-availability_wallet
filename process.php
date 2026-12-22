@@ -23,85 +23,35 @@
  */
 
 require_once('../../../config.php');
-// Notice and warnings cases a double payments in case of refreshing the page.
-set_debugging(DEBUG_NONE);
-require_once(__DIR__.'/lib.php');
 
+use availability_wallet\payment;
 use enrol_wallet\local\entities\cm;
 use enrol_wallet\local\entities\section;
-use enrol_wallet\local\wallet\balance_op;
 
-$cost         = required_param('cost', PARAM_NUMBER);
-$courseid     = required_param('courseid', PARAM_INT);
-$contextid    = required_param('contextid', PARAM_INT);
-$cmid         = optional_param('cmid', null, PARAM_INT);
-$sectionid    = optional_param('sectionid', null, PARAM_INT);
-$contextlevel = required_param('contextlevel', PARAM_INT);
-
-$context = get_context_info_array($contextid);
+$cost      = required_param('cost', PARAM_FLOAT);
+$courseid  = required_param('courseid', PARAM_INT);
+$cmid      = optional_param('cmid', 0, PARAM_INT);
+$sectionid = optional_param('sectionid', 0, PARAM_INT);
 
 require_login($courseid, false);
 require_sesskey();
 
 $url = new moodle_url('/course/view.php', ['id' => $courseid]);
 
-if (!empty($cmid)) {
+// The activity or the section must belong to the course that the user can access.
+if (!empty($cmid) && $DB->record_exists('course_modules', ['id' => $cmid, 'course' => $courseid])) {
     $helper = new cm($cmid);
-} else if (!empty($sectionid)) {
+} else if (!empty($sectionid) && $DB->record_exists('course_sections', ['id' => $sectionid, 'course' => $courseid])) {
     $helper = new section($sectionid);
 } else {
-    $msg = get_string('noid', 'availability_wallet');
-    redirect($url, $msg, null, 'error');
+    redirect($url, get_string('noid', 'availability_wallet'), null, 'error');
 }
 
-// This function will validate and check the passed $cost if it is really one of the costs
-// in the conditions of the cm or section.
-$costafter = $helper->get_cost_after_discount($cost);
-
-if ($costafter === null) {
-    $msg = get_string('paymentnotenought', 'availability_wallet');
-    redirect($url, $msg, null, 'error');
+try {
+    $charged = (new payment($helper))->pay($cost);
+} catch (moodle_exception $e) {
+    redirect($url, $e->getMessage(), null, 'error');
 }
 
-$data = [
-    'userid'      => $USER->id,
-    'courseid'    => $courseid,
-    'cmid'        => (!empty($cmid)) ? $cmid : null,
-    'sectionid'   => (!empty($sectionid)) ? $sectionid : null,
-    'cost'        => $cost, // The cost before discount.
-    'timecreated' => time(),
-];
-$DB->insert_record('availability_wallet', $data);
-
-$context = $helper->get_context();
-$coursename = format_string(
-    $helper->get_course()->fullname,
-    true,
-    ['context' => $context]
-);
-if (!empty($cmid)) {
-    $module = $helper->cm;
-    $name = $coursename;
-    $name = $helper->get_name();
-    $name .= ': ';
-    $name .= get_string('module', 'availability_wallet');
-    $name .= '(' . $helper->get_name() . ')';
-
-    $op = balance_op::create_from_cm($cm);
-    $by = balance_op::D_CM_ACCESS;
-} else if (!empty($sectionid)) {
-    $name = $helper->get_name();
-
-    $op = balance_op::create_from_section($section);
-    $by = balance_op::D_SECTION_ACCESS;
-}
-
-$desc = get_string('debitdesc', 'availability_wallet', $name);
-$op->debit($costafter, $by, $cmid ?? $sectionid, $desc);
-
-if (!empty($helper->get_coupon_helper()->get_code()) && $costafter < $cost) {
-    $helper->get_coupon_helper()->mark_coupon_used();
-}
-
-$msg = get_string('success', 'availability_wallet');
-redirect($url, $msg);
+$msg = $charged ? 'success' : 'alreadypaid';
+redirect($url, get_string($msg, 'availability_wallet'));

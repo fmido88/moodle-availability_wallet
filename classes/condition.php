@@ -59,6 +59,8 @@ class condition extends core_condition {
 
     /**
      * Create object to be saved representing this condition.
+     *
+     * @return \stdClass Object representing condition
      */
     public function save() {
         return (object)['type' => 'wallet', 'cost' => $this->cost];
@@ -70,7 +72,7 @@ class condition extends core_condition {
      * Intended for unit testing, as normally the JSON values are constructed
      * by JavaScript code.
      *
-     * @param float $cost The limit of views for users
+     * @param float $cost The cost of the access
      * @return \stdClass Object representing condition
      */
     public static function get_json($cost = 0) {
@@ -90,22 +92,19 @@ class condition extends core_condition {
      * @return bool True if available
      */
     public function is_available($not, info $info, $grabthelot, $userid) {
-        global $DB;
-
         $cost = $this->cost;
-        if (empty ($cost) || !is_numeric($cost) || $cost <= 0) {
+        if (empty($cost) || !is_numeric($cost) || $cost <= 0) {
             return true;
         }
 
-        $allow = match(true) {
-            $info instanceof info_section => $this->is_section_available($userid, $info),
-            $info instanceof info_module => $this->is_cm_available($userid, $info),
-            default => function() use ($info): bool {
-                    debugging('Unsupported info class ' . $info::class . ' passed to ::is_available()',
-                    DEBUG_DEVELOPER);
-                    return false;
-                },
-        };
+        if ($info instanceof info_section) {
+            $allow = $this->is_section_available($userid, $info);
+        } else if ($info instanceof info_module) {
+            $allow = $this->is_cm_available($userid, $info);
+        } else {
+            debugging('Unsupported info class ' . $info::class . ' passed to ::is_available()', DEBUG_DEVELOPER);
+            return false;
+        }
 
         if ($not) {
             $allow = !$allow;
@@ -149,7 +148,8 @@ class condition extends core_condition {
 
     /**
      * Check is payments were sufficient for this thing.
-     * @param array[object] $records
+     * @param \stdClass[] $records
+     * @return bool
      */
     private function is_payment_sufficient($records) {
         $total = 0;
@@ -185,6 +185,7 @@ class condition extends core_condition {
         }
         return $params;
     }
+
     /**
      * Obtains a string describing this restriction (whether or not
      * it actually applies).
@@ -196,7 +197,7 @@ class condition extends core_condition {
      *   this item
      */
     public function get_description($full, $not, info $info) {
-        global $USER, $DB, $OUTPUT, $PAGE;
+        global $USER, $OUTPUT, $PAGE;
         $context = $info->get_context();
         $cost = $this->cost;
         if (empty($cost) || !is_numeric($cost) || $cost <= 0) {
@@ -222,7 +223,7 @@ class condition extends core_condition {
 
         $curr = get_config('enrol_wallet', 'currency');
         $curr = !empty($curr) ? $curr : '';
-        $a = new \stdClass;
+        $a = new \stdClass();
         if ($cost == $costafter) {
             $a->cost = $cost . ' ' . $curr;
         } else {
@@ -231,19 +232,22 @@ class condition extends core_condition {
 
         $a->balance = "$balance $curr";
 
+        // Paid before: the balance left does not matter.
+        if (!$not && $this->is_available(false, $info, false, $USER->id)) {
+            return get_string('already_paid', 'availability_wallet', $a);
+        }
+
         // No enough balance.
         if ($costafter > $balance) {
             return get_string('insufficientbalance', 'availability_wallet', $a);
         }
 
-        if ($this->is_available($not, $info, false, $USER->id)) {
+        if ($not && $this->is_available(true, $info, false, $USER->id)) {
             return get_string('already_paid', 'availability_wallet', $a);
         }
 
         $resettheme = false;
-        property_exists($PAGE, 'context');
         $rc = new \ReflectionProperty($PAGE, '_context');
-        $rc->setAccessible(true);
         if (!$rc->isInitialized($PAGE)) {
             $PAGE->set_context($context);
             $resettheme = true;
@@ -286,6 +290,6 @@ class condition extends core_condition {
      * @return string Text representation of parameters
      */
     protected function get_debug_string() {
-        return gmdate('Y-m-d H:i:s');
+        return (string)$this->cost;
     }
 }
