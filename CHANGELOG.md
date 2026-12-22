@@ -10,7 +10,7 @@
 - Removed a call that is deprecated on PHP 8.5.
 - Added the Arabic language file.
 - Added a workflow that submits new releases to Moodle Marketplace.
-- Added PHPUnit tests and Behat features.
+- Added PHPUnit tests, Behat features and a GitHub CI workflow.
 
 ## V 6.0.1 ##
 - Changes to the payment page.

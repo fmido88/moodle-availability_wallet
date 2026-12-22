@@ -5,7 +5,7 @@ YUI.add('moodle-availability_wallet-form', function (Y, NAME) {
  *
  * @module moodle-availability_wallet-form
  */
-M.availability_wallet = M.availability_wallet || {};
+M.availability_wallet = M.availability_wallet || {}; // eslint-disable-line camelcase
 
 /**
  * @class M.availability_wallet.form
