@@ -33,13 +33,13 @@ function xmldb_availability_wallet_upgrade($oldversion) {
 
     $dbman = $DB->get_manager();
 
-    if ($oldversion < 2026122401) {
+    if ($oldversion < 2026122301) {
         // The column had no decimals: a payment of 7.50 was saved as 7 and did not open the activity.
         $table = new xmldb_table('availability_wallet');
         $field = new xmldb_field('cost', XMLDB_TYPE_NUMBER, '20, 5', null, XMLDB_NOTNULL, null, null, 'sectionid');
         $dbman->change_field_type($table, $field);
 
-        upgrade_plugin_savepoint(true, 2026122401, 'availability', 'wallet');
+        upgrade_plugin_savepoint(true, 2026122301, 'availability', 'wallet');
     }
 
     return true;
