@@ -1,4 +1,10 @@
 # Restriction by wallet balance #
+## V 6.1.0 ##
+- Moodle app: a new page of the course, "Paid content", shows the activities and sections that the student can open by paying, with the price after discount. The student pays there from the wallet, with a discount coupon if coupons are allowed in the app.
+- Moodle app: the restriction of an activity or a section is now a readable text with the price. It was made for the website, with a button and a coupon form that do not work in the app.
+- What can be done in the app follows the app settings of enrol_wallet. They are off by default, and then the app shows only the text.
+- Requires enrol_wallet 6.4.0.
+
 ## V 6.0.2 ##
 **Important, please update:** earlier 6.0.x versions could open the activity without charging the student. The payment was recorded and the page then failed before the balance was taken.
 

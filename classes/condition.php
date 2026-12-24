@@ -34,6 +34,7 @@ use core_availability\info_section;
 use core_availability\condition as core_condition;
 use enrol_wallet\form\applycoupon_form;
 use enrol_wallet\local\urls\actions;
+use enrol_wallet\local\utils\mobile as wallet_mobile;
 use moodle_url;
 
 /**
@@ -204,6 +205,11 @@ class condition extends core_condition {
             return get_string('invalidcost', 'availability_wallet');
         }
 
+        if (\defined('WS_SERVER') && WS_SERVER) {
+            // The button and the form below work in the website only.
+            return self::get_app_description((float)$cost, (bool)$not);
+        }
+
         if ($info instanceof info_module) {
             $someid = $info->get_course_module()->id;
             $helper = new cm($someid);
@@ -281,6 +287,29 @@ class condition extends core_condition {
         } else {
             return get_string('eitherdescription', 'availability_wallet', $a);
         }
+    }
+
+    /**
+     * The description for the Moodle app and other web service clients: a text without a button or a form.
+     *
+     * @param  float  $cost
+     * @param  bool   $not  if the condition is inverted.
+     * @return string
+     */
+    public static function get_app_description(float $cost, bool $not): string {
+        $price = \html_writer::tag('bdi', s(wallet_mobile::format_amount($cost)), ['dir' => 'ltr']);
+
+        if ($not) {
+            return get_string('mobile_costnot', 'availability_wallet', $price);
+        }
+
+        if (!mobile::has_page()) {
+            return get_string('mobile_cost', 'availability_wallet', $price);
+        }
+
+        $a = ['cost' => $price, 'page' => get_string('mobile_tab', 'availability_wallet')];
+
+        return get_string('mobile_costhint', 'availability_wallet', $a);
     }
 
     /**

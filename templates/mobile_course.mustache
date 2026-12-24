@@ -1,0 +1,67 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template availability_wallet/mobile_course
+
+    Moodle app page: the activities and sections of a course that the user can open by paying from the wallet.
+
+    Example context (json):
+    {
+        "balance": "150.00 EGP",
+        "hasitems": true,
+        "items": [
+            {
+                "cmid": 12,
+                "sectionid": 0,
+                "name": "Final revision",
+                "cost": "50",
+                "costtext": "50.00 EGP",
+                "price": "40.00 EGP",
+                "hasdiscount": true,
+                "others": false
+            }
+        ],
+        "canpay": true,
+        "courseurl": ""
+    }
+}}
+<ion-item class="ion-text-wrap">
+    <ion-label>{{#str}}balance, enrol_wallet{{/str}}</ion-label>
+    <ion-note slot="end"><bdi dir="ltr">{{balance}}</bdi></ion-note>
+</ion-item>
+<ion-list>
+    {{#items}}
+    <ion-item class="ion-text-wrap">
+        <ion-label>
+            <p class="item-heading">{{name}}</p>
+            <p>{{#hasdiscount}}<del><bdi dir="ltr">{{costtext}}</bdi></del> {{/hasdiscount}}<bdi dir="ltr">{{price}}</bdi></p>
+            {{#others}}<p>{{#str}}mobile_others, availability_wallet{{/str}}</p>{{/others}}
+        </ion-label>
+        {{#canpay}}
+        <ion-button slot="end" (click)="walletPay({{cmid}}, {{sectionid}}, {{cost}})">{{#str}}mobile_pay, availability_wallet{{/str}}</ion-button>
+        {{/canpay}}
+    </ion-item>
+    {{/items}}
+    {{^hasitems}}
+    <ion-item class="ion-text-wrap"><ion-label><p>{{#str}}mobile_nothing, availability_wallet{{/str}}</p></ion-label></ion-item>
+    {{/hasitems}}
+</ion-list>
+{{#hasitems}}{{#courseurl}}
+<ion-button expand="block" class="ion-margin" href="{{courseurl}}" core-link capture="false">
+    {{#str}}mobile_paysite, availability_wallet{{/str}}
+</ion-button>
+{{/courseurl}}{{/hasitems}}

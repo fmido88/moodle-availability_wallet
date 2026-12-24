@@ -14,12 +14,13 @@ An availability condition ("Restrict access") for Moodle. It keeps an activity o
 * Once a payment is complete, refreshing the page or paying the same cost again does not charge again.
 * The discounts of enrol_wallet (for example discount coupons) apply to the price.
 * When category balances are used, the balance valid for the category of the course is used.
+* Moodle app: the student sees the price and can pay from the page "Paid content" of the course.
 * The privacy API is implemented. English and Arabic language strings are included.
 
 ## Requirements ##
 
 * Moodle 5.0 to 5.3.
-* [enrol_wallet](https://github.com/fmido88/moodle-enrol_wallet) 6.3.0 or later.
+* [enrol_wallet](https://github.com/fmido88/moodle-enrol_wallet) 6.4.0 or later.
 
 ## Installing via uploaded ZIP file ##
 
@@ -67,6 +68,8 @@ More than one wallet restriction can be added with different costs.
 1. On the course page, the restricted item shows the price and your balance.
 2. Press _Pay by wallet_. The price is taken from your balance and the item opens.
 3. If the balance is not enough, a message says how much is required and there is no pay button. Top up your wallet first.
+
+In the Moodle app, the restriction shows the price only. The student pays in the page _Paid content_ of the course, which is there when the settings of enrol_wallet for the app allow paying or linking to the website. An activity in a closed section is offered after the section is open.
 
 The payments of a student for one item are added up. If the teacher later raises the cost above what the student has paid, the student is asked to pay the new cost in full.
 
