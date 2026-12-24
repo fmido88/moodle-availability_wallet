@@ -156,7 +156,7 @@ class condition extends core_condition {
         foreach ($records as $record) {
             $total += $record->cost;
         }
-        return $total >= $this->cost;
+        return payment::is_enough($total, (float)$this->cost);
     }
 
     /**
