@@ -37,6 +37,9 @@ use moodle_exception;
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class payment {
+    /** @var int decimals saved in the database, the amounts are compared with the same precision. */
+    public const DECIMALS = 5;
+
     /**
      * Constructor.
      *
@@ -63,6 +66,27 @@ class payment {
     }
 
     /**
+     * Has the user already paid this cost?
+     *
+     * @param  float $cost the cost before the discount.
+     * @return bool
+     */
+    public function is_paid(float $cost): bool {
+        return self::is_enough($this->get_paid(), $cost);
+    }
+
+    /**
+     * Is what the user paid enough for a cost?
+     *
+     * @param  float $paid
+     * @param  float $cost
+     * @return bool
+     */
+    public static function is_enough(float $paid, float $cost): bool {
+        return round($paid, self::DECIMALS) >= round($cost, self::DECIMALS);
+    }
+
+    /**
      * Charge the user and record the payment. Both are saved together or not at all,
      * so nobody gets the access without being charged.
      *
@@ -86,7 +110,7 @@ class payment {
         }
 
         try {
-            if ($this->get_paid() >= $cost) {
+            if ($this->is_paid($cost)) {
                 // Refreshing the page or pressing the button twice must not charge the user again.
                 return false;
             }

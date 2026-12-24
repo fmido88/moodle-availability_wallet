@@ -189,9 +189,9 @@ class paid_item {
             return [];
         }
 
-        $paid = (new payment($this->get_entity()))->get_paid();
+        $payment = new payment($this->get_entity());
 
-        return array_values(array_filter($costs, fn($cost) => $cost > $paid));
+        return array_values(array_filter($costs, fn($cost) => !$payment->is_paid($cost)));
     }
 
     /**

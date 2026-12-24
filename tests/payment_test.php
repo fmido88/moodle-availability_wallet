@@ -125,6 +125,39 @@ final class payment_test extends \advanced_testcase {
     }
 
     /**
+     * Costs with decimals.
+     *
+     * @return array
+     */
+    public static function decimal_cost_provider(): array {
+        return [
+            'half'           => [7.5],
+            'would round up' => [7.6],
+            'piasters'       => [0.05],
+            'long'           => [12.3456789],
+        ];
+    }
+
+    /**
+     * The decimals of a cost are saved, so one payment opens the access.
+     *
+     * @dataProvider decimal_cost_provider
+     * @param float $cost
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('decimal_cost_provider')]
+    public function test_pay_cost_with_decimals(float $cost): void {
+        global $DB;
+        $cmid = $this->create_restricted_page($cost);
+
+        $this->assertTrue((new payment(new cm($cmid, $this->user->id)))->pay($cost));
+        $this->assertEqualsWithDelta($cost, $DB->get_field('availability_wallet', 'cost', ['cmid' => $cmid]), 0.00001);
+        $this->assertTrue(get_fast_modinfo($this->course, $this->user->id)->get_cm($cmid)->uservisible);
+
+        $this->assertFalse((new payment(new cm($cmid, $this->user->id)))->pay($cost));
+        $this->assertEqualsWithDelta(200 - $cost, $this->get_balance(), 0.01);
+    }
+
+    /**
      * A section is paid the same way as an activity.
      */
     public function test_pay_section(): void {

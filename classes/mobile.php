@@ -121,7 +121,7 @@ class mobile {
         $payment = new payment($item->get_entity());
 
         // Phones repeat a request when the network is slow. The first one did it.
-        if ($payment->get_paid() >= $cost) {
+        if ($payment->is_paid($cost)) {
             return null;
         }
 

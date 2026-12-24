@@ -5,6 +5,11 @@
 - What can be done in the app follows the app settings of enrol_wallet. They are off by default, and then the app shows only the text.
 - Requires enrol_wallet 6.4.0.
 
+## V 6.0.3 ##
+**Important, please update:** a cost with decimals (for example 7.50) was charged, but the payment was saved without the decimals (7). The activity stayed closed and the student could be charged again.
+
+- The payments are now saved with their decimals. The upgrade changes the database column; payments that are already saved without decimals are not changed.
+
 ## V 6.0.2 ##
 **Important, please update:** earlier 6.0.x versions could open the activity without charging the student. The payment was recorded and the page then failed before the balance was taken.
 
